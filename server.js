@@ -27,7 +27,7 @@ const proxy = http.createServer(async (req, res) => {
 
     const chunks = [];
 
-    proxyRes.data.on('data', chunk => chunks.pus(chunk));
+    proxyRes.data.on('data', chunk => chunks.push(chunk));
 
     proxyRes.data.on('end', async () => {
         const buffer = Buffer.concat(chunks);
