@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { startServer, clearCache } = require("./server.js");
+const { startServer, clearCache } = require("../src/server.js");
 const yargs = require("yargs");
 
 const argv = yargs(process.argv.slice(2))
