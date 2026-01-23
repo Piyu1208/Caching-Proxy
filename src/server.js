@@ -3,6 +3,10 @@ const axios = require("axios");
 const { storeData, getData } = require("./redisClient");
 const crypto = require("crypto");
 
+let hits = 0;
+let misses = 0;
+const startTime = Date.now();
+
 function buildKey(req) {
   return crypto
     .createHash("sha256")
@@ -12,6 +16,24 @@ function buildKey(req) {
 
 function startServer(port, origin) {
   const proxy = http.createServer(async (req, res) => {
+
+    if (req.url === '/__metrics') {
+      const total = hits + misses;
+      const hitRatio = total === 0 ? 0 : ((hits / total) * 100).toFixed(2);
+
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        hits,
+        misses,
+        totalRequests: total,
+        hitRatio: `${hitRatio}%`,
+        uptime: `${((Date.now() - startTime) / 1000).toFixed(1)}s`
+      }));
+      return;
+    }
+
+
+
     const isCacheable = req.method === "GET" || req.method === "HEAD";
     const isNoCache = req.headers["cache-control"] === "no-cache";
 
@@ -22,11 +44,15 @@ function startServer(port, origin) {
     const cached = getData(key);
 
     if (Object.keys(cached).length > 0) {
+      hits++;
+
       res.setHeader("X-Cache", "HIT");
       res.writeHead(Number(cached.status), JSON.parse(cached.headers));
       res.end(Buffer.from(cached.data), "base64");
       return;
     }
+
+    misses++;
 
     const proxyRes = await axios({
       method: req.method,
