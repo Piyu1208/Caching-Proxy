@@ -15,6 +15,15 @@ const proxy = http.createServer(async (req, res) => {
 
     const key = buildKey(req);
 
+    const cached = await redis.hGetAll(key);
+
+    if(Object.keys(cached).length > 0) {
+        res.setHeader('X-Cache', 'HIT');
+        res.writeHead(Number(cached.status), JSON.parse(cached.headers));
+        res.end(Buffer.from(cached.data), 'base64');
+        return;
+    }
+
     const proxyRes = await axios({
         method: req.method,
         url: `http://dummyjson.com${req.url}`,
