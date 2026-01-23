@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-const { startServer, clearCache } = require("../src/server.js");
+const { startServer } = require("../src/server.js");
+const { clearCache } =require('../src/redisClient.js'); 
 const yargs = require("yargs");
 
 const argv = yargs(process.argv.slice(2))

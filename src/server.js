@@ -1,6 +1,6 @@
 const http = require("http");
 const axios = require("axios");
-const redis = require("./redisClient");
+const { storeData, getData } = require("./redisClient");
 const crypto = require("crypto");
 
 function buildKey(req) {
@@ -19,7 +19,7 @@ function startServer(port, origin) {
 
     const key = shouldCache ? buildKey(req) : null;
 
-    const cached = await redis.hGetAll(key);
+    const cached = getData(key);
 
     if (Object.keys(cached).length > 0) {
       res.setHeader("X-Cache", "HIT");
@@ -51,11 +51,7 @@ function startServer(port, origin) {
       proxyRes.data.on("end", async () => {
         const buffer = Buffer.concat(chunks);
 
-        await redis.hSet(key, {
-          status: String(proxyRes.status),
-          headers: JSON.stringify(proxyRes.headers),
-          data: buffer.toString("base64"),
-        });
+        storeData(proxyRes.status, proxyRes.headers, buffer);
       });
     }
 
@@ -68,10 +64,6 @@ function startServer(port, origin) {
 }
 
 
-async function clearCache() {
-    await redis.flushDb();
-    console.log('Cache Cleared');
-}
 
 
-module.exports = { startServer, clearCache };
+module.exports = { startServer };
