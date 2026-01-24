@@ -6,12 +6,14 @@ client.on("error", (err) => console.log("Redis Client Error", err));
 
 client.connect();
 
-async function storeData(status, headers, buffer) {
-  await cliient.hSet(key, {
+async function storeData(key, status, headers, buffer) {
+  await client.hSet(key, {
     status: String(status),
     headers: JSON.stringify(headers),
     data: buffer.toString("base64"),
   });
+
+  await client.expire(key, 60);
 }
 
 async function getData(key) {

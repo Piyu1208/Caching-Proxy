@@ -77,7 +77,7 @@ function startServer(port, origin) {
       proxyRes.data.on("end", async () => {
         const buffer = Buffer.concat(chunks);
 
-        storeData(proxyRes.status, proxyRes.headers, buffer);
+        storeData(key, proxyRes.status, proxyRes.headers, buffer);
       });
     }
 
