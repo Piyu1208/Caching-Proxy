@@ -85,7 +85,7 @@ function startServer(port, origin) {
   });
 
   proxy.listen(port, () => {
-    console.log(`Server running on port ${port}`);
+    console.lod(`Server running on port ${port}`);
   });
 }
 
